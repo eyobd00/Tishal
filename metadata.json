@@ -1,0 +1,6 @@
+{
+  "name": "Tishal Butter & Honey",
+  "description": "Experience pure, natural Ethiopian honey and traditional butter sourced from pristine nature and delivered with authentic care and trust.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

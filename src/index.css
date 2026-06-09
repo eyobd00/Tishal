@@ -1,0 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:ital,wght@0,300..800;1,300..800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  
+  --color-honey-gold: #D4A017;
+  --color-cream-light: #FAF5EA;
+  --color-cream: #F5E6C8;
+  --color-earth-brown: #6B4423;
+  --color-leaf-green: #6E8B3D;
+}
+
+@layer base {
+  body {
+    @apply font-sans antialiased text-earth-brown bg-cream-light/60 selection:bg-honey-gold/30 selection:text-earth-brown dark:bg-[#120A04] dark:text-[#FAF5EA] dark:selection:bg-honey-gold/20 dark:selection:text-white;
+  }
+}
+
