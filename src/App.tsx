@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { ShoppingBag, Star, HelpCircle, Search, X, History, Trash2 } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { ShoppingBag, Star, HelpCircle, Search, X, History, Trash2, Flame } from 'lucide-react';
 
 import { PRODUCTS, TESTIMONIALS } from './data/products';
 import { Product, CartItem, Order, Testimonial } from './types';
@@ -26,7 +26,7 @@ import { CompareProductsModal } from './components/CompareProductsModal';
 
 export default function App() {
   const { toast } = useToast();
-  const { language, t } = useLanguage();
+  const { language, t, translateProduct } = useLanguage();
 
   // Products State (Stateful so Admin can modify, update prices, add items or activate/deactivate!)
   const [productsList, setProductsList] = useState<Product[]>(() => {
@@ -90,6 +90,25 @@ export default function App() {
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'honey' | 'butter' | 'gift'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
+  const suggestionsContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setActiveSuggestionIndex(-1);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    if (activeSuggestionIndex >= 0 && suggestionsContainerRef.current) {
+      const container = suggestionsContainerRef.current;
+      const child = container.children[activeSuggestionIndex] as HTMLElement;
+      if (child) {
+        child.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+        });
+      }
+    }
+  }, [activeSuggestionIndex]);
   const [recentSearches, setRecentSearches] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('tishal_recent_searches');
@@ -348,6 +367,15 @@ export default function App() {
     return matchesCategory && matchesSearch && isActive;
   });
 
+  const autocompleteSuggestions = searchQuery.trim().length >= 3
+    ? productsList.filter((p) => {
+        const translatedProd = translateProduct(p);
+        const nameMatch = translatedProd.name.toLowerCase().includes(searchQuery.trim().toLowerCase()) || p.name.toLowerCase().includes(searchQuery.trim().toLowerCase());
+        const isActive = p.active !== false;
+        return isActive && nameMatch;
+      })
+    : [];
+
   return (
     <div 
       className={`min-h-screen flex flex-col justify-between transition-colors duration-500 ${
@@ -430,8 +458,31 @@ export default function App() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        saveRecentSearch(searchQuery);
+                      if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        if (autocompleteSuggestions.length > 0) {
+                          setActiveSuggestionIndex((prev) => 
+                            prev < autocompleteSuggestions.length - 1 ? prev + 1 : 0
+                          );
+                        }
+                      } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        if (autocompleteSuggestions.length > 0) {
+                          setActiveSuggestionIndex((prev) => 
+                            prev > 0 ? prev - 1 : autocompleteSuggestions.length - 1
+                          );
+                        }
+                      } else if (e.key === 'Enter') {
+                        if (activeSuggestionIndex >= 0 && activeSuggestionIndex < autocompleteSuggestions.length) {
+                          e.preventDefault();
+                          const selectedProduct = autocompleteSuggestions[activeSuggestionIndex];
+                          const translatedProd = translateProduct(selectedProduct);
+                          setSearchQuery(translatedProd.name);
+                          saveRecentSearch(translatedProd.name);
+                          setIsSearchFocused(false);
+                        } else {
+                          saveRecentSearch(searchQuery);
+                        }
                       }
                     }}
                     onFocus={() => setIsSearchFocused(true)}
@@ -455,7 +506,7 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Recent Searches dropdown overlay */}
+                {/* Recent Searches / Auto-complete dropdown overlay */}
                 {isSearchFocused && (
                   <div 
                     className={`absolute left-0 right-0 top-full mt-2 rounded-2xl border p-4 shadow-xl z-50 text-left transition-all duration-300 ${
@@ -465,55 +516,187 @@ export default function App() {
                     }`}
                     id="recent-searches-dropdown"
                   >
-                    <div className="flex items-center justify-between border-b pb-2 mb-2 border-cream/35 dark:border-[#3E2A1C]/30 font-sans">
-                      <span className="text-xs font-black tracking-wide uppercase text-honey-gold flex items-center gap-1.5">
-                        <History className="w-3.5 h-3.5 animate-spin-reverse" /> {t('market.recentSearches') || 'Recent Searches'}
-                      </span>
-                      {recentSearches.length > 0 && (
-                        <button
-                          type="button"
-                          onMouseDown={clearAllRecentSearches}
-                          className="text-[10px] uppercase font-black tracking-wider text-red-500 hover:text-red-400 cursor-pointer pr-1 transition-colors"
-                        >
-                          {t('market.clearAll') || 'Clear All'}
-                        </button>
-                      )}
-                    </div>
-
-                    {recentSearches.length === 0 ? (
-                      <div className="text-[11px] text-earth-brown/40 dark:text-[#FAF5EA]/30 text-center py-2 font-sans">
-                        {language === 'am' ? 'ለመፈለግ ጽፈው Enter ይጫኑ።' : 'Type and press Enter to save your query.'}
-                      </div>
-                    ) : (
-                      <div className="space-y-1 max-h-48 overflow-y-auto">
-                        {recentSearches.map((query, index) => (
-                          <div 
-                            key={index}
-                            className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
-                              isDarkMode 
-                                ? 'hover:bg-[#251811] text-[#FAF5EA]/90' 
-                                : 'hover:bg-cream-light/50 text-earth-brown/90'
-                            }`}
-                            onMouseDown={() => {
-                              setSearchQuery(query);
-                              setIsSearchFocused(false);
-                            }}
-                          >
-                            <span className="flex items-center gap-2 overflow-hidden truncate">
-                              <History className="w-3 h-3 text-honey-gold/70 shrink-0" />
-                              <span className="truncate">{query}</span>
-                            </span>
-                            <button
-                              type="button"
-                              onMouseDown={(e) => deleteRecentSearch(query, e)}
-                              className="p-1 rounded-lg text-earth-brown/40 dark:text-[#FAF5EA]/40 hover:text-red-500 dark:hover:text-[#FA5B55] hover:bg-red-50/10 dark:hover:bg-red-500/10 cursor-pointer transition-all"
-                              title="Delete query"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
+                    {searchQuery.trim().length >= 3 ? (
+                      <>
+                        <div className="flex items-center justify-between border-b pb-2 mb-2 border-cream/35 dark:border-[#3E2A1C]/30 font-sans">
+                          <span className="text-xs font-black tracking-wide uppercase text-honey-gold flex items-center gap-1.5">
+                            <Search className="w-3.5 h-3.5 animate-pulse" /> {language === 'am' ? 'የምርት ጥቆማዎች' : 'Product Suggestions'}
+                          </span>
+                        </div>
+                        {autocompleteSuggestions.length === 0 ? (
+                          <div className="text-[11px] text-earth-brown/40 dark:text-[#FAF5EA]/30 text-center py-2 font-sans">
+                            {language === 'am' ? 'ምንም ተዛማጅ ምርት አልተገኘም' : 'No matching products found'}
                           </div>
-                        ))}
-                      </div>
+                        ) : (
+                          <div ref={suggestionsContainerRef} className="space-y-1 max-h-48 overflow-y-auto">
+                            {autocompleteSuggestions.map((product, index) => {
+                              const translatedProd = translateProduct(product);
+                              const isActiveSuggestion = index === activeSuggestionIndex;
+                              return (
+                                <div 
+                                  key={product.id}
+                                  className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all duration-200 ${
+                                    isActiveSuggestion
+                                      ? (isDarkMode 
+                                          ? 'bg-[#3E2A1C]/70 text-honey-gold border-l-2 border-honey-gold pl-3 scale-[1.015] shadow-lg shadow-honey-gold/10 ring-1 ring-honey-gold/20' 
+                                          : 'bg-honey-gold/15 text-earth-brown border-l-2 border-honey-gold pl-3 scale-[1.015] shadow-md shadow-honey-gold/15 ring-1 ring-honey-gold/10')
+                                      : (isDarkMode 
+                                          ? 'hover:bg-[#251811] text-[#FAF5EA]/90' 
+                                          : 'hover:bg-cream-light/50 text-earth-brown/90')
+                                  }`}
+                                  onMouseDown={() => {
+                                    setSearchQuery(translatedProd.name);
+                                    saveRecentSearch(translatedProd.name);
+                                    setIsSearchFocused(false);
+                                  }}
+                                >
+                                  <span className="flex items-center gap-2 overflow-hidden truncate">
+                                    <span className="text-sm shrink-0">
+                                      {product.category === 'honey' ? '🍯' : product.category === 'butter' ? '🧈' : '🎁'}
+                                    </span>
+                                    <span className="truncate">{translatedProd.name}</span>
+                                  </span>
+                                  <span className="text-[9px] font-bold text-honey-gold shrink-0 border border-honey-gold/30 rounded-lg px-2 py-0.5 uppercase bg-honey-gold/5">
+                                    {translatedProd.origin}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {/* Recent Searches Header */}
+                        {recentSearches.length > 0 && (
+                          <div className="mb-4">
+                            <div className="flex items-center justify-between border-b pb-2 mb-2 border-cream/35 dark:border-[#3E2A1C]/30 font-sans">
+                              <span className="text-xs font-black tracking-wide uppercase text-honey-gold flex items-center gap-1.5 font-sans">
+                                <History className="w-3.5 h-3.5" /> {t('market.recentSearches') || 'Recent Searches'}
+                              </span>
+                              <button
+                                type="button"
+                                onMouseDown={clearAllRecentSearches}
+                                className="text-[10px] uppercase font-black tracking-wider text-red-500 hover:text-red-400 cursor-pointer pr-1 transition-colors font-sans"
+                              >
+                                {t('market.clearAll') || 'Clear All'}
+                              </button>
+                            </div>
+                            <div className="space-y-1 max-h-28 overflow-y-auto">
+                              {recentSearches.map((query, index) => (
+                                <div 
+                                  key={index}
+                                  className={`flex items-center justify-between px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+                                    isDarkMode 
+                                      ? 'hover:bg-[#251811] text-[#FAF5EA]/90' 
+                                      : 'hover:bg-cream-light/50 text-earth-brown/90'
+                                  }`}
+                                  onMouseDown={() => {
+                                    setSearchQuery(query);
+                                    setIsSearchFocused(false);
+                                  }}
+                                >
+                                  <span className="flex items-center gap-2 overflow-hidden truncate font-sans">
+                                    <History className="w-3 h-3 text-honey-gold/70 shrink-0" />
+                                    <span className="truncate">{query}</span>
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onMouseDown={(e) => deleteRecentSearch(query, e)}
+                                    className="p-1 rounded-lg text-earth-brown/40 dark:text-[#FAF5EA]/40 hover:text-red-500 dark:hover:text-[#FA5B55] hover:bg-red-50/10 dark:hover:bg-red-500/10 cursor-pointer transition-all"
+                                    title="Delete query"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Trending Section */}
+                        <div id="trending-search-section">
+                          <div className="flex items-center justify-between border-b pb-2 mb-2 border-cream/35 dark:border-[#3E2A1C]/30 font-sans">
+                            <span className="text-xs font-black tracking-wide uppercase text-honey-gold flex items-center gap-1.5">
+                              <Flame className="w-3.5 h-3.5 text-orange-500 animate-pulse" /> {language === 'am' ? 'ተወዳጅ ፍለጋዎች' : 'Trending Now'}
+                            </span>
+                          </div>
+
+                          {/* Suggested Categories */}
+                          <div className="mb-3.5">
+                            <div className="text-[10px] uppercase font-bold tracking-wider text-earth-brown/50 dark:text-[#FAF5EA]/40 mb-1.5 font-sans">
+                              {language === 'am' ? 'ታዋቂ ክፍሎች' : 'Popular Categories'}
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {[
+                                { name: language === 'am' ? 'የጊደር ማር 🍯' : 'Premium Honey 🍯', query: 'honey' },
+                                { name: language === 'am' ? 'ንጥር ቅቤ 🧈' : 'Spiced Butter 🧈', query: 'butter' },
+                                { name: language === 'am' ? 'የስጦታ እቃዎች 🎁' : 'Gift Bundles 🎁', query: 'gift' }
+                              ].map((cat, idx) => (
+                                <button
+                                  key={idx}
+                                  type="button"
+                                  onMouseDown={() => {
+                                    setCategoryFilter(cat.query as any);
+                                    setSearchQuery('');
+                                    setIsSearchFocused(false);
+                                  }}
+                                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border font-sans ${
+                                    isDarkMode
+                                      ? 'bg-[#251811] border-[#3E2A1C] hover:border-honey-gold hover:text-honey-gold text-[#FAF5EA]/80'
+                                      : 'bg-cream border-cream-light hover:border-honey-gold hover:text-honey-gold text-earth-brown/80'
+                                  }`}
+                                >
+                                  {cat.name}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Featured Items based on market trends */}
+                          <div>
+                            <div className="text-[10px] uppercase font-bold tracking-wider text-earth-brown/50 dark:text-[#FAF5EA]/40 mb-1.5 font-sans">
+                              {language === 'am' ? 'ተፈላጊ በሆኑ ምርቶች' : 'Trending Products'}
+                            </div>
+                            <div className="grid grid-cols-1 gap-1.5">
+                              {[
+                                { name: language === 'am' ? 'የጎጃም ነጭ ማር' : 'Gojjam White Honey', query: 'Gojjam', badge: language === 'am' ? 'ቁጥር #1' : '#1 Best' },
+                                { name: language === 'am' ? 'የሸኖ ንጥር ቅቤ' : 'Sheno Spiced Butter', query: 'Sheno', badge: language === 'am' ? 'ተፈላጊ' : 'Popular' },
+                                { name: language === 'am' ? 'የማር ወለላ' : 'Wild Harvest Golden Honeycomb', query: 'Honeycomb', badge: language === 'am' ? 'አዲስ' : 'New' }
+                              ].map((item, idx) => (
+                                <div
+                                  key={idx}
+                                  className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                                    isDarkMode 
+                                      ? 'hover:bg-[#251811] text-[#FAF5EA]/90' 
+                                      : 'hover:bg-cream-light/50 text-earth-brown/90'
+                                  }`}
+                                  onMouseDown={() => {
+                                    setSearchQuery(item.name);
+                                    saveRecentSearch(item.name);
+                                    setIsSearchFocused(false);
+                                  }}
+                                >
+                                  <span className="flex items-center gap-2 font-sans">
+                                    <span className="text-[10px] text-honey-gold">⚡</span>
+                                    <span>{item.name}</span>
+                                  </span>
+                                  <span className="text-[9px] font-black tracking-wider uppercase text-orange-500 bg-orange-500/10 border border-orange-500/25 rounded px-1.5 py-0.5 font-sans shrink-0">
+                                    {item.badge}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Show small tip if no recent searches exist */}
+                        {recentSearches.length === 0 && (
+                          <div className="mt-3 pt-2.5 border-t border-cream/20 dark:border-[#3E2A1C]/20 text-[10px] text-earth-brown/40 dark:text-[#FAF5EA]/30 text-center font-sans tracking-tight">
+                            {language === 'am' ? 'ለመፈለግ ጽፈው Enter ይጫኑ እና የፍለጋ ታሪክዎን ያስቀምጡ።' : 'Type and press Enter to save your search queries.'}
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
                 )}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingCart, Phone, Send, Menu, X, Check, Heart, Leaf, Lock, ClipboardList, ArrowLeftRight, Sun, Moon, Globe } from 'lucide-react';
+import { ShoppingCart, Phone, Send, Menu, X, Check, Heart, Leaf, Lock, ClipboardList, ArrowLeftRight, Sun, Moon } from 'lucide-react';
 import { CartItem } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -141,7 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center gap-2 sm:gap-3" id="nav-actions-container">
             
             {/* Bilingual Selector Pill Toggle (Desktop) */}
-            <div className={`p-0.5 sm:p-1 flex rounded-xl border ${isDarkMode ? 'bg-[#251811] border-[#3E2A1C]' : 'bg-cream border-earth-brown/10'}`} id="language-switcher-pill">
+            <div className={`hidden md:flex p-0.5 sm:p-1 rounded-xl border ${isDarkMode ? 'bg-[#251811] border-[#3E2A1C]' : 'bg-cream border-earth-brown/10'}`} id="language-switcher-pill">
               <button
                 onClick={() => setLanguage('en')}
                 className={`px-2 py-1 text-[10px] sm:text-xs font-black tracking-wider uppercase rounded-lg transition-all cursor-pointer ${
@@ -189,7 +189,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               href="https://t.me/+FlEMOf9tuINkNzZk" 
               target="_blank" 
               rel="noopener noreferrer" 
-              className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center text-[#229ED9] transition-all duration-300 ${
+              className={`hidden md:flex w-8 h-8 sm:w-10 sm:h-10 rounded-full border items-center justify-center text-[#229ED9] transition-all duration-300 ${
                 isDarkMode ? 'bg-[#229ED9]/15 border-[#229ED9]/30 hover:bg-[#229ED9]/25' : 'bg-[#229ED9]/10 border-[#229ED9]/20 hover:bg-[#229ED9]/20'
               }`}
               title="Join Tishal on Telegram"
@@ -201,7 +201,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Admin Portal Toggle Lock */}
             <button
               onClick={onOpenAdmin}
-              className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+              className={`hidden md:flex w-8 h-8 sm:w-10 sm:h-10 rounded-full border items-center justify-center transition-all cursor-pointer ${
                 isDarkMode 
                   ? 'bg-[#251811] hover:bg-[#3E2A1C] border-[#3E2A1C] text-[#FAF5EA] hover:text-honey-gold' 
                   : 'bg-cream hover:bg-[#D4A017]/10 border-cream/80 text-[#6B4423] hover:text-[#D4A017]'
@@ -215,7 +215,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="navbar-my-orders-btn"
               onClick={onOpenMyOrders}
-              className={`relative w-8 h-8 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center cursor-pointer transition-all duration-300 ${
+              className={`hidden sm:flex relative w-8 h-8 sm:w-10 sm:h-10 rounded-full border items-center justify-center cursor-pointer transition-all duration-300 ${
                 isDarkMode 
                   ? 'bg-[#251811] hover:bg-[#3E2A1C] border-[#3E2A1C] text-[#FAF5EA] hover:text-honey-gold' 
                   : 'bg-cream text-earth-brown hover:bg-honey-gold/15 hover:text-honey-gold border-cream/80'
@@ -229,7 +229,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="navbar-compare-btn"
               onClick={onOpenCompare}
-              className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center cursor-pointer transition-all duration-300 ${
+              className={`hidden sm:flex w-8 h-8 sm:w-10 sm:h-10 rounded-full border items-center justify-center cursor-pointer transition-all duration-300 ${
                 isDarkMode 
                   ? 'bg-[#251811] hover:bg-[#3E2A1C] border-[#3E2A1C] text-[#FAF5EA] hover:text-honey-gold' 
                   : 'bg-cream text-earth-brown hover:bg-honey-gold/15 hover:text-honey-gold border-cream/80'
@@ -243,7 +243,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="navbar-darkmode-toggle"
               onClick={onToggleDarkMode}
-              className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center cursor-pointer transition-all duration-300 ${
+              className={`flex w-8 h-8 sm:w-10 sm:h-10 rounded-full border items-center justify-center cursor-pointer transition-all duration-300 ${
                 isDarkMode 
                   ? 'bg-[#251811] hover:bg-[#3E2A1C] border-[#3E2A1C] text-honey-gold' 
                   : 'bg-cream text-earth-brown hover:bg-honey-gold/15 hover:text-honey-gold border-cream/80'
@@ -251,25 +251,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               title={isDarkMode ? 'Switch to Day-Browsing' : 'Switch to Evening-Browsing'}
             >
               {isDarkMode ? (
-                <Sun className="w-4 h-4 text-honey-gold animate-pulse" />
+                <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-honey-gold animate-pulse" />
               ) : (
-                <Moon className="w-4 h-4 text-earth-brown/80" />
+                <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-earth-brown/80" />
               )}
-            </button>
-
-            {/* Bilingual Language Switcher Button */}
-            <button
-              id="navbar-language-toggle"
-              onClick={() => setLanguage(language === 'en' ? 'am' : 'en')}
-              className={`px-3 py-1.5 rounded-xl border flex items-center justify-center gap-1.5 cursor-pointer font-bold text-xs tracking-wider transition-all duration-300 ${
-                isDarkMode 
-                  ? 'bg-[#251811] hover:bg-[#3E2A1C] border-[#3E2A1C] text-[#FAF5EA] hover:text-honey-gold' 
-                  : 'bg-cream text-earth-brown hover:bg-honey-gold/15 hover:text-honey-gold border-cream/80'
-              }`}
-              title={language === 'en' ? 'አማርኛ (Switch to Amharic)' : 'English (Switch to English)'}
-            >
-              <Globe className="w-3.5 h-3.5 text-honey-gold animate-spin-slow" />
-              <span className="font-mono text-[9px] uppercase tracking-wider">{language === 'en' ? 'አማ' : 'EN'}</span>
             </button>
 
             {/* Wishlist Favorites Button */}
@@ -284,7 +269,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               title={t('nav.wishlist')}
             >
               <Heart 
-                className={`w-4 h-4 sm:w-4.5 sm:h-4.5 transition-transform duration-300 ${
+                className={`w-3.5 h-3.5 sm:w-4.5 sm:h-4.5 transition-transform duration-300 ${
                   wishlistCount > 0 ? 'text-[#E33E33] fill-[#E33E33] scale-105' : isDarkMode ? 'text-[#FAF5EA]/70 hover:scale-110' : 'text-[#6B4423]/70 hover:scale-110'
                 }`} 
               />
@@ -299,16 +284,16 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="navbar-cart-btn"
               onClick={onOpenCart}
-              className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center cursor-pointer shadow-md hover:shadow-lg transition-all duration-300 ${
+              className={`relative w-8.5 h-8.5 sm:w-11 sm:h-11 rounded-full flex items-center justify-center cursor-pointer shadow-md hover:shadow-lg transition-all duration-300 ${
                 isDarkMode 
                   ? 'bg-honey-gold text-earth-brown hover:bg-[#FAF5EA] hover:text-earth-brown' 
                   : 'bg-earth-brown text-cream-light hover:bg-honey-gold hover:text-earth-brown'
               }`}
               title={t('nav.cart')}
             >
-              <ShoppingCart className="w-5 h-5" />
+              <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" />
               {cartItemsCount > 0 && (
-                <span className={`absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-leaf-green text-[10px] font-bold text-white ring-2 ${isDarkMode ? 'ring-[#180E06]' : 'ring-cream-light'} animate-bounce`}>
+                <span className={`absolute -top-1 -right-1 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-leaf-green text-[8px] sm:text-[10px] font-bold text-white ring-2 ${isDarkMode ? 'ring-[#180E06]' : 'ring-cream-light'} animate-bounce`}>
                   {cartItemsCount}
                 </span>
               )}
@@ -317,12 +302,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className={`md:hidden w-10 h-10 rounded-full flex items-center justify-center cursor-pointer ${
+              className={`md:hidden w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center cursor-pointer ${
                 isDarkMode ? 'bg-[#251811] text-[#FAF5EA] hover:bg-[#3E2A1C]' : 'bg-cream text-earth-brown hover:bg-cream/80'
               }`}
               id="mobile-menu-btn"
             >
-              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
             </button>
           </div>
 
@@ -429,16 +414,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>{isDarkMode ? t('nav.theme.day') : t('nav.theme.evening')}</span>
             </button>
 
-            <button
-              onClick={() => {
-                window.location.hash = '#track-order';
-                setIsOpen(false);
-              }}
-              className="text-left px-4 py-3 rounded-lg text-base font-bold text-cream-light bg-[#6B4423] hover:bg-honey-gold hover:text-earth-brown transition-colors flex items-center gap-2 cursor-pointer border border-cream/50"
-            >
-              <ClipboardList className="w-4 h-4 text-honey-gold" />
-              <span>{t('nav.trackOrders')} (Page)</span>
-            </button>
+
 
             <button
               onClick={() => {

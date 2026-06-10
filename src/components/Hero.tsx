@@ -1,5 +1,5 @@
 import React from 'react';
-import { Send, ArrowRight, ShieldCheck, Heart, Sparkles, AlertCircle } from 'lucide-react';
+import { Send, ArrowRight, ShieldCheck, Heart, Sparkles, AlertCircle, Truck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface HeroProps {
@@ -99,7 +99,7 @@ export const Hero: React.FC<HeroProps> = ({
 
               <div className="col-span-2 sm:col-span-1 flex items-center gap-2.5 p-3 rounded-xl bg-white/50 border border-cream/50 shadow-sm">
                 <div className="w-8 h-8 rounded-full bg-honey-gold/15 flex items-center justify-center text-honey-gold flex-shrink-0">
-                  <Send className="w-4 h-4" />
+                  <Truck className="w-4 h-4" />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-earth-brown">{t('hero.val3Title')}</span>
