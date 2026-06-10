@@ -8,7 +8,7 @@ export const PRODUCTS: Product[] = [
     description: 'Sourced from the high-altitude forests of the Gojjam mountains, this prized white honey is thick, smooth, and mildly floral. Highly sought-after for its premium quality and therapeutic properties.',
     price: 490,
     pricePerUnit: '500g Glass Jar',
-    image: '/src/assets/images/ethiopian_honey_jar_1780988594292.png',
+    image: '/images/ethiopian_honey_jar_1780988594292.png',
     rating: 4.9,
     reviewsCount: 42,
     benefits: [
@@ -28,7 +28,7 @@ export const PRODUCTS: Product[] = [
     description: 'Harvested from wild hives in the UNESCO Biosphere reserve of the Kaffa rainforest. This rich amber honey is robust, earthy, and inflected with spicy wild notes. Simply pure nature in a jar.',
     price: 390,
     pricePerUnit: '500g Glass Jar',
-    image: '/src/assets/images/ethiopian_honey_jar_1780988594292.png',
+    image: '/images/ethiopian_honey_jar_1780988594292.png',
     rating: 4.8,
     reviewsCount: 29,
     benefits: [
@@ -48,7 +48,7 @@ export const PRODUCTS: Product[] = [
     description: 'Crafted using age-old churning techniques and clarified with fresh local cardamom, garlic, ginger, sacred Koseret (Ethopian herbal mint), and Besobila (sacred basil). The fragrant backbone of classic Ethiopian cuisine.',
     price: 680,
     pricePerUnit: '500g Clarified Tub',
-    image: '/src/assets/images/traditional_butter_1780988608276.png',
+    image: '/images/traditional_butter_1780988608276.png',
     rating: 5.0,
     reviewsCount: 56,
     benefits: [
@@ -68,7 +68,7 @@ export const PRODUCTS: Product[] = [
     description: 'Creamy, fresh, traditional unsalted butter produced from organic cows milk. Slowly hand-churned in traditional clay pots for a dense, velvety texture and mild sweetness. Perfect for daily spreads and baking.',
     price: 540,
     pricePerUnit: '500g block in banana leaves',
-    image: '/src/assets/images/traditional_butter_1780988608276.png',
+    image: '/images/traditional_butter_1780988608276.png',
     rating: 4.7,
     reviewsCount: 18,
     benefits: [
@@ -88,7 +88,7 @@ export const PRODUCTS: Product[] = [
     description: 'A pure block of original, untouched honeycomb, cut straight from pristine highland hives. Chewy, incredibly rich, and dripping with natural nectar. A true delicacy for connoisseurs.',
     price: 580,
     pricePerUnit: '400g Wooden Tray',
-    image: '/src/assets/images/hero_honey_butter_1780988581240.png',
+    image: '/images/hero_honey_butter_1780988581240.png',
     rating: 4.9,
     reviewsCount: 15,
     benefits: [
@@ -108,7 +108,7 @@ export const PRODUCTS: Product[] = [
     description: 'A beautifully packaged wooden slide-box conveying the heritage of Ethiopian flavors. Includes 500g of Gojjam White Honey, 500g of Sheno Spiced Butter (Niter Qibe), and a hand-crafted traditional wooden honey scoop.',
     price: 1350,
     pricePerUnit: 'Premium Crafted Gift Set',
-    image: '/src/assets/images/hero_honey_butter_1780988581240.png',
+    image: '/images/hero_honey_butter_1780988581240.png',
     rating: 5.0,
     reviewsCount: 22,
     benefits: [

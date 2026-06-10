@@ -35,9 +35,9 @@ import { useToast } from '../context/ToastContext';
 
 // Standard high-quality imagery presets for e-commerce catalog
 const PRESET_IMAGES = [
-  { label: '🍯 Highland White Honey Jar', path: '/src/assets/images/ethiopian_honey_jar_1780988594292.png' },
-  { label: '🧈 Traditional Clay Churn Butter', path: '/src/assets/images/traditional_butter_1780988608276.png' },
-  { label: '🎁 Gift Tasting Hamper Group', path: '/src/assets/images/hero_honey_butter_1780988581240.png' }
+  { label: '🍯 Highland White Honey Jar', path: '/images/ethiopian_honey_jar_1780988594292.png' },
+  { label: '🧈 Traditional Clay Churn Butter', path: '/images/traditional_butter_1780988608276.png' },
+  { label: '🎁 Gift Tasting Hamper Group', path: '/images/hero_honey_butter_1780988581240.png' }
 ];
 
 interface AdminPortalProps {
